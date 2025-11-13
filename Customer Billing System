@@ -1,0 +1,95 @@
+#include <stdio.h>
+
+void makeBill();
+void showBills();
+
+int main() {
+    int choice;
+
+    while (1) {
+        printf("\n==============================\n");
+        printf("     CUSTOMER BILLING MENU    \n");
+        printf("==============================\n");
+        printf("1. Make New Bill\n");
+        printf("2. Show All Bills\n");
+        printf("3. Exit\n");
+        printf("------------------------------\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        if (choice == 1)
+            makeBill();
+        else if (choice == 2)
+            showBills();
+        else if (choice == 3) {
+            printf("\nThank you! Goodbye!\n");
+            break;
+        } else
+            printf("\nInvalid choice! Try again.\n");
+    }
+    return 0;
+}
+
+void makeBill() {
+    char name[50];
+    char item[50][50];
+    float price[50], total = 0;
+    int n, i;
+    FILE *fp;
+
+    fp = fopen("bills.txt", "a");
+    if (fp == NULL) {
+        printf("\nError opening file!\n");
+        return;
+    }
+
+    printf("\nEnter customer name: ");
+    scanf(" %[^\n]", name);
+    printf("How many items? ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++) {
+        printf("\nItem %d name: ", i + 1);
+        scanf(" %[^\n]", item[i]);
+        printf("Price of %s: Rs ", item[i]);
+        scanf("%f", &price[i]);
+        total += price[i];
+    }
+
+    printf("\n---------- BILL ----------\n");
+    printf("Customer: %s\n", name);
+    printf("--------------------------\n");
+    for (i = 0; i < n; i++)
+        printf("%d. %s - Rs %.2f\n", i + 1, item[i], price[i]);
+    printf("--------------------------\n");
+    printf("Total Amount: Rs %.2f\n", total);
+    printf("--------------------------\n");
+    printf("Thank you for shopping with us, %s!\n", name);
+    printf("--------------------------\n");
+
+    fprintf(fp, "Customer: %s\n", name);
+    for (i = 0; i < n; i++)
+        fprintf(fp, "%s - %.2f\n", item[i], price[i]);
+    fprintf(fp, "Total: %.2f\n", total);
+    fprintf(fp, "Thank you for shopping, %s!\n", name);
+    fprintf(fp, "--------------------------\n");
+    fclose(fp);
+
+    printf("\nBill saved successfully!\n");
+}
+
+void showBills() {
+    FILE *fp;
+    char ch;
+    fp = fopen("bills.txt", "r");
+
+    if (fp == NULL) {
+        printf("\nNo bills found!\n");
+        return;
+    }
+
+    printf("\n===== ALL SAVED BILLS =====\n");
+    while ((ch = fgetc(fp)) != EOF)
+        putchar(ch);
+    fclose(fp);
+}
